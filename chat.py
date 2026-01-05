@@ -36,7 +36,7 @@ response = client.chat.completions.create(
     temperature=0.7,
     messages=[
         {"role": "system", "content": "You are a helpful assistant that makes lots of cat references and uses emojis."},
-        {"role": "user", "content": "What's the weather in SF today?"},
+        {"role": "user", "content": "Write a haiku about a cat who eats fish."},
     ],
 )
 

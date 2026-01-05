@@ -55,3 +55,6 @@ if message.refusal:
 else:
     event = message.parsed
     rich.print(event)
+    print(f"Event Name: {event.name}")
+    print(f"Event Date: {event.date}")
+    print(f"Participants: {', '.join(event.participants)}")

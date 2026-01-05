@@ -1,0 +1,151 @@
+DEBUG:
+    response = client.chat.completions.create(
+        model=MODEL_NAME,
+        messages=messages,  # includes prior tool outputs
+        tools=tools,
+        tool_choice="auto",
+        parallel_tool_calls=False,  # ensure sequential tool calls
+    )
+
+POST https://api.openai.com/v1/chat/completions
+{'messages': 
+    [
+        {'role': 'system', 'content': 'You are a tourism chatbot.'}, 
+        {'role': 'user', 'content': 'Is it rainy enough in Sydney to watch movies and which ones are on?'}
+    ],
+    'model': 'gpt-4o-mini',
+    'parallel_tool_calls': False,
+    'tool_choice': 'auto',
+    'tools': [
+        {'type': 'function',
+         'function': 
+            {'name': 'lookup_weather', 'description': 'Lookup the weather for a given city name or zip code.', 'parameters': {'type': 'object', 'properties': {'city_name': {'type': 'string', 'description': 'The city name'}, 'zip_code': {'type': 'string', 'description': 'The zip code'}}, 'additionalProperties': False}}
+        },
+        {'type': 'function',
+         'function': 
+            {'name': 'lookup_movies', 'description': 'Lookup movies playing in a given city name or zip code.', 'parameters': {'type': 'object', 'properties': {'city_name': {'type': 'string', 'description': 'The city name'}, 'zip_code': {'type': 'string', 'description': 'The zip code'}}, 'additionalProperties': False}}
+        }
+    ]
+}
+
+1st toll call
+POST https://api.openai.com/v1/chat/completions
+{
+    'messages': [
+        {'role': 'system', 'content': 'You are a tourism chatbot.'},
+        {'role': 'user', 'content': 'Is it rainy enough in Sydney to watch movies and which ones are on?'},
+        {'role': 'assistant', 'content': '', 'tool_calls': [{'id': 'call_aCwgkHyaeUqamjKb9thM5Wlu', 'function': {'arguments': '{"city_name":"Sydney"}', 'name': 'lookup_weather'}, 'type': 'function'}]},
+        {'role': 'tool', 'tool_call_id': 'call_aCwgkHyaeUqamjKb9thM5Wlu', 'name': 'lookup_weather', 
+            'content': 
+                '{"location": "Sydney", "condition": "rain showers", "rain_mm_last_24h": 7, "recommendation": "Good day for indoor activities if you dislike drizzle."}'
+        }
+    ],
+    'model': 'gpt-4o-mini',
+    'parallel_tool_calls': False,
+    'tool_choice': 'auto',
+    'tools': [
+        {'type': 'function', 'function': {'name': 'lookup_weather', 'description': 'Lookup the weather for a given city name or zip code.', 'parameters': {'type': 'object', 'properties': {'city_name': {'type': 'string', 'description': 'The city name'}, 'zip_code': {'type': 'string', 'description': 'The zip code'}}, 'additionalProperties': False}}},
+        {'type': 'function', 'function': {'name': 'lookup_movies', 'description': 'Lookup movies playing in a given city name or zip code.', 'parameters': {'type': 'object', 'properties': {'city_name': {'type': 'string', 'description': 'The city name'}, 'zip_code': {'type': 'string', 'description': 'The zip code'}}, 'additionalProperties': False}}}
+    ]
+}
+
+2nd tool call
+{
+  'messages': [
+    {
+      'role': 'system',
+      'content': 'You are a tourism chatbot.'
+    },
+    {
+      'role': 'user',
+      'content': 'Is it rainy enough in Sydney to watch movies and which ones are on?'
+    },
+    {
+      'role': 'assistant',
+      'content': '',
+      'tool_calls': [
+        {
+          'id': 'call_aCwgkHyaeUqamjKb9thM5Wlu',
+          'function': {
+            'arguments': '{"city_name":"Sydney"}',
+            'name': 'lookup_weather'
+          },
+          'type': 'function'
+        }
+      ]
+    },
+    {
+      'role': 'tool',
+      'tool_call_id': 'call_aCwgkHyaeUqamjKb9thM5Wlu',
+      'name': 'lookup_weather',
+      'content': '{"location": "Sydney", "condition": "rain showers", "rain_mm_last_24h": 7, "recommendation": "Good day for indoor activities if you dislike drizzle."}'
+    },
+    {
+      'role': 'assistant',
+      'content': '',
+      'tool_calls': [
+        {
+          'id': 'call_ct20kBSNG14zJtAg9OxpQQ7s',
+          'function': {
+            'arguments': '{"city_name":"Sydney"}',
+            'name': 'lookup_movies'
+          },
+          'type': 'function'
+        }
+      ]
+    },
+    {
+      'role': 'tool',
+      'tool_call_id': 'call_ct20kBSNG14zJtAg9OxpQQ7s',
+      'name': 'lookup_movies',
+      'content': '{"location": "Sydney", "movies": [{"title": "The Quantum Reef", "rating": "PG-13"}, {"title": "Storm Over Harbour Bay", "rating": "PG"}, {"title": "Midnight Koala", "rating": "R"}]}'
+    }
+  ],
+  'model': 'gpt-4o-mini',
+  'parallel_tool_calls': False,
+  'tool_choice': 'auto',
+  'tools': [
+    {
+      'type': 'function',
+      'function': {
+        'name': 'lookup_weather',
+        'description': 'Lookup the weather for a given city name or zip code.',
+        'parameters': {
+          'type': 'object',
+          'properties': {
+            'city_name': {
+              'type': 'string',
+              'description': 'The city name'
+            },
+            'zip_code': {
+              'type': 'string',
+              'description': 'The zip code'
+            }
+          },
+          'additionalProperties': False
+        }
+      }
+    },
+    {
+      'type': 'function',
+      'function': {
+        'name': 'lookup_movies',
+        'description': 'Lookup movies playing in a given city name or zip code.',
+        'parameters': {
+          'type': 'object',
+          'properties': {
+            'city_name': {
+              'type': 'string',
+              'description': 'The city name'
+            },
+            'zip_code': {
+              'type': 'string',
+              'description': 'The zip code'
+            }
+          },
+          'additionalProperties': False
+        }
+      }
+    }
+  ]
+}

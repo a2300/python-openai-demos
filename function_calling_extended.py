@@ -70,6 +70,7 @@ tools = [
 messages = [
     {"role": "system", "content": "You are a weather chatbot."},
     {"role": "user", "content": "is it sunny in berkeley CA?"},
+    # {"role": "user", "content": "what is 2+2?"},    
 ]
 response = client.chat.completions.create(
     model=MODEL_NAME,
@@ -92,4 +93,6 @@ if response.choices[0].message.tool_calls:
         result = lookup_weather(**arguments)
         messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": str(result)})
         response = client.chat.completions.create(model=MODEL_NAME, messages=messages, tools=tools)
-        print(response.choices[0].message.content)
+        print(f"\n\nFull messages: {messages}")
+else:
+    print(response.choices[0].message.content)

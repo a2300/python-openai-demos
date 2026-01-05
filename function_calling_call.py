@@ -79,8 +79,10 @@ print(f"Response from {MODEL_NAME} on {API_HOST}: \n")
 if response.choices[0].message.tool_calls:
     tool_call = response.choices[0].message.tool_calls[0]
     function_name = tool_call.function.name
+    # arguments = {"city_name":"Berkeley"}    
     arguments = json.loads(tool_call.function.arguments)
     if function_name == "lookup_weather":
-        lookup_weather(**arguments)
+        lookup_weather(**arguments) # double splat operator to unpack dict
+        # lookup_weather(city_name="Berkeley")
 else:
     print(response.choices[0].message.content)

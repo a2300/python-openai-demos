@@ -1,4 +1,5 @@
 import os
+import logging
 
 import azure.identity
 import openai
@@ -6,6 +7,7 @@ import rich
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
+logging.basicConfig(level=logging.DEBUG)
 # Setup the OpenAI client to use either Azure, OpenAI.com, or Ollama API
 load_dotenv(override=True)
 API_HOST = os.getenv("API_HOST", "github")

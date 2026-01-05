@@ -91,7 +91,7 @@ tools = [
 
 messages: list[dict[str, Any]] = [
     {"role": "system", "content": "You are a product search assistant."},
-    {"role": "user", "content": "Find me a red shirt under $20."},
+    {"role": "user", "content": "Find me a red shirt approximately $20."},
 ]
 
 print(f"Model: {MODEL_NAME} on Host: {API_HOST}\n")
